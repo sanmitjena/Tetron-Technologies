@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>Santa's Christmas Village</title>
+<meta name="claude:search" content="A company Christmas website with a countdown to Christmas, a pretend Santa flight tracker and a gift-catching game. Winter night design with snow.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* layout: stacked night scene, tracker, game, greeting */
+:root{color-scheme:dark;--night:#10244a;--deep:#0a1833;--snow:#f3f8ff;--mist:#a9c0e4;--berry:#d6293e;--gold:#ffcb47;--pine:#1f7a5a}
+body{background:var(--deep);color:var(--snow);font:16px/1.6 Nunito,system-ui,sans-serif}
+.wrap{max-width:960px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:'Mountains of Christmas',Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,9vw,5rem)} h2{font-size:2.2rem;color:var(--gold)}
+header{background:linear-gradient(var(--deep),var(--night));text-align:center;padding-top:24px}
+.brand{font-weight:800;color:var(--mist)}
+.count{display:flex;justify-content:center;gap:10px;margin:18px 0;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.count div{background:var(--berry);border-radius:14px;padding:8px 0;width:76px;font-size:.8rem}
+.count b{display:block;font-size:2rem;line-height:1.1}
+svg{display:block;width:100%;height:auto}
+section{padding-block:36px}
+.panel{background:var(--night);border-radius:18px;overflow:hidden;margin-top:14px}
+canvas{display:block;width:100%}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;padding:14px 18px}
+.stats span{display:block;color:var(--mist);font-size:.85rem}.stats b{font-size:1.25rem}
+button{font:800 1rem Nunito,system-ui,sans-serif;background:var(--gold);color:var(--deep);border:0;border-radius:99px;padding:10px 24px;cursor:pointer}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--snow);outline-offset:2px}
+#game{height:340px;touch-action:none}
+small{color:var(--mist)}
+footer{background:var(--pine);text-align:center;padding-block:36px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:8px}nav a{color:var(--gold);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin-top:12px}
+.grid button{aspect-ratio:1;padding:0;border-radius:12px;font-size:2rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#flakec{aspect-ratio:1;max-width:420px}#elf{max-width:420px;aspect-ratio:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding-top:24px}
+.tiles a{color:#fff;text-decoration:none;font-weight:800;text-align:center;border-radius:18px;padding:18px 8px}.tiles span{display:block;font-size:2.6rem}
+#intro[hidden],#intro [hidden]{display:none}
+#intro{position:fixed;inset:0;z-index:20;overflow:hidden;display:grid;place-items:center;text-align:center}
+#intro>div{grid-area:1/1}
+.rise{position:absolute;inset:0;animation:rise 3s ease-in-out forwards}
+.rise svg{position:absolute;left:50%;bottom:100%;width:200px;margin-left:-100px}
+.curtain{position:absolute;inset:0;background:#12603f}
+@keyframes rise{from{transform:translateY(100%) translateY(320px)}to{transform:none}}
+.card{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:16px;box-sizing:border-box;background:#12603f}
+.badge{background:#10244a;border-radius:36px;padding:28px;font-size:4rem;animation:pop .5s}
+@keyframes pop{from{transform:scale(.3)}}
+.dance{font-size:3.5rem}.dance span,.dots i{display:inline-block;animation:hop .6s infinite alternate}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--gold);margin:5px}.dance span:nth-child(2),.dots i:nth-child(even){animation-delay:.3s}
+@keyframes hop{to{transform:translateY(-14px)}}
+#go{font-size:1.8rem;width:150px;height:150px;border-radius:50%;background:var(--berry);color:#fff;border:6px solid #fff}
+#skip{position:absolute;z-index:2;right:16px;top:calc(16px + env(safe-area-inset-top,0px))}
+</style>
+<div id="intro" role="dialog" aria-label="Welcome">
+ <div class="rise" id="s1"><div class="curtain"></div>
+  <svg viewBox="0 0 200 300" aria-hidden="true"><path d="M100 5C45 5 10 45 10 95c0 55 55 80 75 130h30c20-50 75-75 75-130C190 45 155 5 100 5z" fill="#ffcb47"/><path d="M100 5C65 30 55 140 90 225h20C145 140 135 30 100 5z" fill="#1c6fa8"/><path d="M85 225l5 35M115 225l-5 35" stroke="#f3f8ff" stroke-width="3"/><circle cx="100" cy="250" r="12" fill="#f4c7a1"/><path d="M88 244l12-22 14 22z" fill="#d6293e"/><path d="M90 254q10 22 20 0z" fill="#fff"/><path d="M78 262h44l-6 34H84z" fill="#b9834f"/></svg></div>
+ <div class="card" id="s2" hidden><div class="badge">🎅</div><h2>Tetron Technologies</h2></div>
+ <div class="card" id="s3" hidden><div class="dance" aria-hidden="true"><span>🎅</span><span>🤶</span></div><div class="dots" aria-label="Loading"><i></i><i></i><i></i><i></i></div></div>
+ <div class="card" id="s4" hidden style="background:linear-gradient(#10244a,#1c6fa8)"><div class="brand">Tetron Technologies presents</div><h2>Santa's Christmas Village</h2><button id="go">Play</button><div style="font-size:2.5rem" aria-hidden="true">🌲🏠⛄🦌🏠🌲</div></div>
+ <button id="skip">Skip</button>
+</div>
+<header>
+ <div class="wrap">
+  <div class="brand" data-company></div>
+  
+  <h1>Santa's Christmas Village</h1>
+  <p id="lead">Christmas begins in</p>
+  <div class="count" id="count"></div>
+ </div>
+ <svg viewBox="0 0 960 220" aria-label="Snowy village under a moon with Santa's sleigh" role="img">
+  <circle cx="820" cy="50" r="30" fill="#ffe9a8"/>
+  <g id="sleigh"><path d="M150 55q10 25 55 18l8-22h-20l-6 12h-22z" fill="#d6293e"/><path d="M145 82h70q12 0 12-12" stroke="#ffcb47" stroke-width="4" fill="none"/><circle cx="180" cy="42" r="10" fill="#f3f8ff"/><path d="M172 37l9-18 10 18z" fill="#d6293e"/><path d="M215 62L300 45" stroke="#ffcb47" stroke-width="2"/><g fill="#b9834f"><ellipse cx="315" cy="46" rx="20" ry="9"/><circle cx="337" cy="34" r="8"/><path d="M300 50l-10 18h5l12-16zM325 50l14 16h5l-12-19z"/></g><circle cx="345" cy="35" r="3" fill="#ff4d5e"/><path d="M335 27l-6-14m5 6l8-8" stroke="#ffcb47" stroke-width="2"/></g>
+  <path d="M0 160Q200 100 430 160T960 140V220H0z" fill="#a9c0e4"/>
+  <path d="M0 190Q250 145 520 190T960 180V220H0z" fill="#f3f8ff"/>
+  <g fill="#1f7a5a"><path d="M80 185l35-85 35 85zM135 190l25-60 25 60zM800 182l40-95 40 95zM865 188l25-62 25 62z"/></g>
+  <g fill="#d6293e"><path d="M360 135h80v50h-80zM520 145h70v45h-70z"/></g>
+  <g fill="#fff" stroke="#a9c0e4"><path d="M348 137l52-38 52 38zM508 147l47-34 47 34z"/></g>
+  <g fill="#ffcb47"><path d="M374 148h18v18h-18zM410 148h16v37h-16zM534 157h16v16h-16zM562 157h16v16h-16z"/></g>
+ </svg>
+</header>
+<main class="wrap">
+ <nav class="tiles" aria-label="Activities"><a href="#flight" style="background:#c22d45"><span aria-hidden="true">🛷</span>Santa's flight</a><a href="#catch" style="background:#1f7a5a"><span aria-hidden="true">🎁</span>Catch gifts</a><a href="#memory" style="background:#6b4bc4"><span aria-hidden="true">🃏</span>Memory match</a><a href="#flake" style="background:#1c6fa8"><span aria-hidden="true">❄️</span>Snowflakes</a><a href="#code" style="background:#a8641c"><span aria-hidden="true">🧝</span>Elf code</a></nav>
+ <section id="flight">
+  <h2>Follow Santa's flight</h2>
+  <div class="panel">
+   <canvas id="map" role="img" aria-label="Santa's route across the world"></canvas>
+   <div class="stats" aria-live="polite">
+    <div><span>Santa is</span><b id="where"></b></div>
+    <div><span>Next stop</span><b id="next"></b></div>
+    <div><span>Gifts delivered</span><b id="gifts"></b></div>
+   </div>
+  </div>
+  <small>A pretend flight for fun. It follows midnight around the world, not real tracking data.</small>
+ </section>
+ <section id="catch">
+  <h2>Catch the gifts</h2>
+  <p>Move the sack with your finger, mouse or arrow keys. You have 30 seconds.</p>
+  <button id="play">Start game</button> <b id="score"></b>
+  <div class="panel"><canvas id="game" tabindex="0" aria-label="Gift catching game"></canvas></div>
+ </section>
+ <section id="memory">
+  <h2>Memory match</h2><p>Find all eight pairs.</p>
+  <button id="mnew">New game</button> <b id="mmsg" aria-live="polite"></b>
+  <div class="grid" id="cards"></div>
+ </section>
+ <section id="flake">
+  <h2>Make a snowflake</h2><p>Draw inside the circle and your lines repeat six ways.</p>
+  <button id="fclear">Clear</button>
+  <div class="panel" style="max-width:420px"><canvas id="flakec" style="touch-action:none" aria-label="Snowflake drawing board"></canvas></div>
+ </section>
+ <section id="code">
+  <h2>Elf code</h2><p>Add steps to guide the elf to the gift, then press Run.</p>
+  <div class="row"><button data-d="0,-1">Up</button><button data-d="0,1">Down</button><button data-d="-1,0">Left</button><button data-d="1,0">Right</button></div>
+  <p id="plan">Your steps: none</p>
+  <div class="row"><button id="run">Run</button><button id="reset">Reset</button></div>
+  <b id="emsg" aria-live="polite"></b>
+  <div class="panel" style="max-width:420px"><canvas id="elf" aria-label="Elf on a five by five snow grid"></canvas></div>
+ </section>
+</main>
+<footer><div class="wrap"><h2>Merry Christmas and a happy New Year</h2><p>Warm wishes to our customers, partners and team from <b data-company></b>.</p></div></footer>
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+const COMPANY="Tetron Technologies";
+document.querySelectorAll('[data-company]').forEach(e=>e.textContent=COMPANY);
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countdown(){const n=new Date();
+ if(n.getMonth()==11&&n.getDate()>=25){$('lead').textContent="It's here. Merry Christmas!";$('count').innerHTML='';return}
+ let s=Math.floor((new Date(n.getFullYear(),11,25)-n)/1000);
+ $('lead').textContent='Christmas begins in';
+ $('count').innerHTML=[['days',s/86400],['hours',s/3600%24],['minutes',s/60%60],['seconds',s%60]].map(([l,v])=>`<div><b>${Math.floor(v)}</b>${l}</div>`).join('')}
+/* name, lat, lon, hours after 00:00 UTC on 24 Dec */
+const R=[['North Pole',80,0,10],['Auckland',-37,175,11],['Sydney',-34,151,13],['Tokyo',36,140,15],['Shanghai',31,121,16],['Bangkok',14,101,17],['India',20,79,18.5],['Dubai',25,55,20],['Nairobi',-1,37,21],['Cairo',30,31,22],['Berlin',52,13,23],['London',51,0,24],['Rio',-23,-43,27],['New York',41,-74,29],['Mexico City',19,-99,30],['Los Angeles',34,-118,32],['Honolulu',21,-158,34],['North Pole',80,0,35]];
+function fit(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!=Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+$('map').style.aspectRatio='2/1';
+function track(){
+ const n=new Date();let y=n.getUTCFullYear();if(n.getUTCMonth()==0)y--;
+ const t=(n-Date.UTC(y,11,24))/36e5;
+ const [x,w,h]=fit($('map'));const P=r=>[(r[2]+180)/360*w,(90-r[1])/180*h];
+ x.strokeStyle='#ffffff18';for(let i=1;i<12;i++){x.beginPath();x.moveTo(w*i/12,0);x.lineTo(w*i/12,h);x.stroke()}for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,h*i/6);x.lineTo(w,h*i/6);x.stroke()}
+ let i=R.findIndex(r=>r[3]>t);
+ const flying=t>=10&&t<35;
+ R.slice(1,-1).forEach(r=>{const[a,b]=P(r),done=t>=r[3]&&t<400;x.fillStyle=done?'#ffcb47':'#a9c0e4';x.beginPath();x.arc(a,b,done?4:3,0,7);x.fill();if(w>600){x.font='12px Nunito,sans-serif';x.textAlign=a>w-70?"right":"left";x.fillText(r[0],a>w-70?a:a+6,b-7)}});
+ let pos=P(R[0]);
+ if(flying){const a=R[i-1],b=R[i],f=(t-a[3])/(b[3]-a[3]);let d=b[2]-a[2];if(d>180)d-=360;if(d<-180)d+=360;
+  const lon=((a[2]+d*f+540)%360)-180;pos=P([0,a[1]+(b[1]-a[1])*f,lon]);
+  $('where').textContent=i==1?'Leaving the North Pole':'Flying from '+a[0];$('next').textContent=b[0]}
+ else{const home=t>=35&&t<200;$('where').textContent=home?'Home again at the North Pole':'At the North Pole, packing';$('next').textContent=home?'See you next year':'Takes off 24 December'}
+ $('gifts').textContent=Math.floor(Math.max(0,Math.min(1,(t-10)/25))*(t<200?1:0)*7e9).toLocaleString();
+ x.fillStyle='#d6293e';x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(pos[0],pos[1],9,0,7);x.fill();x.stroke();x.lineWidth=1}
+/* game */
+const g=$('game');let px=.5,items=[],score=0,end=0,last=0,spawn=0;
+const move=e=>{const r=g.getBoundingClientRect();px=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+g.onpointermove=move;g.onpointerdown=move;
+addEventListener('keydown',e=>{if(!end||!/Arrow(Left|Right)/.test(e.key))return;e.preventDefault();px=Math.max(0,Math.min(1,px+(e.key=='ArrowLeft'?-.07:.07)))});
+$('play').onclick=()=>{score=0;items=[];end=performance.now()+30000;last=performance.now();g.focus({preventScroll:true});requestAnimationFrame(loop)};
+function draw(){const[x,w,h]=fit(g);
+ items.forEach(o=>{const a=o.x*w;x.fillStyle=o.c;x.fillRect(a-13,o.y,26,24);x.fillStyle='#ffcb47';x.fillRect(a-3,o.y,6,24);x.fillRect(a-13,o.y+9,26,5)});
+ const a=px*w;x.fillStyle='#b9834f';x.beginPath();x.moveTo(a-20,h-58);x.lineTo(a+20,h-58);x.quadraticCurveTo(a+48,h-5,a,h-6);x.quadraticCurveTo(a-48,h-5,a-20,h-58);x.fill();x.fillStyle='#d6293e';x.fillRect(a-26,h-62,52,8)}
+function loop(now){if(!end)return;const dt=Math.min(.05,(now-last)/1000),h=g.clientHeight,w=g.clientWidth;last=now;
+ if((spawn-=dt)<0){spawn=.6;items.push({x:.05+Math.random()*.9,y:-24,c:['#d6293e','#1f7a5a','#4d8fe0'][Math.random()*3|0]})}
+ items=items.filter(o=>{o.y+=170*dt;if(o.y>h-80&&o.y<h-40&&Math.abs(o.x-px)*w<40){score++;return false}return o.y<h});
+ draw();const left=Math.ceil((end-now)/1000);
+ if(left<=0){end=0;$('score').textContent=`Time's up. You caught ${score} gifts.`;$('play').textContent='Play again';return}
+ $('score').textContent=`${score} gifts, ${left}s left`;requestAnimationFrame(loop)}
+/* snow */
+const F=Array.from({length:70},()=>[Math.random(),Math.random(),1+Math.random()*2]);
+function snow(){const[x,w,h]=fit($('snow'));x.fillStyle='#ffffffaa';F.forEach(f=>{if(!still){f[1]=(f[1]+f[2]*.0007)%1}x.beginPath();x.arc(f[0]*w,f[1]*h,f[2],0,7);x.fill()});if(!still)requestAnimationFrame(snow)}
+countdown();track();draw();snow();
+setInterval(()=>{countdown();track()},1000);
+addEventListener('resize',()=>{track();if(!end)draw()});
+/* memory */
+let open=[],found=0,tries=0,lock=0,round=0;
+function memory(){open=[];found=0;tries=0;lock=0;round++;$('mmsg').textContent='';$('cards').innerHTML='';
+ const a=['🎄','🎅','🦌','🎁','⛄','🔔','⭐','🍪'],d=[...a,...a];for(let i=15;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+ d.forEach((v,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Hidden card '+(i+1));b.onclick=()=>{if(lock||b.textContent)return;b.textContent=v;b.setAttribute('aria-label',v);open.push(b);
+  if(open.length<2)return;tries++;const[p,q]=open;open=[];
+  if(p.textContent==q.textContent){if(++found==8)$('mmsg').textContent=`You found them all in ${tries} tries.`}
+  else{lock=1;const r=round;setTimeout(()=>{if(r!=round)return;p.textContent=q.textContent='';lock=0},700)}};$('cards').append(b)})}
+$('mnew').onclick=memory;memory();
+/* snowflake, strokes kept as fractions so resizing keeps them */
+const fc=$('flakec');let strokes=[],drawing=0;
+const pt=e=>{const r=fc.getBoundingClientRect();return[(e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5]};
+function flake(){const[x,w]=fit(fc);x.strokeStyle='#ffffff33';x.beginPath();x.arc(w/2,w/2,w*.46,0,7);x.stroke();x.translate(w/2,w/2);x.strokeStyle='#dff0ff';x.lineWidth=3;x.lineCap='round';
+ for(let k=0;k<6;k++)for(const m of[1,-1]){x.save();x.rotate(k*Math.PI/3);x.scale(1,m);strokes.forEach(s=>{x.beginPath();s.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*w,p[1]*w));x.stroke()});x.restore()}}
+fc.onpointerdown=e=>{drawing=1;fc.setPointerCapture(e.pointerId);strokes.push([pt(e)]);flake()};
+fc.onpointermove=e=>{if(drawing){strokes.at(-1).push(pt(e));flake()}};
+fc.onpointerup=fc.onpointercancel=()=>drawing=0;
+$('fclear').onclick=()=>{strokes=[];flake()};flake();
+/* elf code */
+let elf=[0,4],gift=[4,0],steps=[],busy=0;
+function board(){const[x,w]=fit($('elf')),c=w/5;x.strokeStyle='#ffffff33';for(let i=0;i<5;i++)for(let j=0;j<5;j++)x.strokeRect(i*c,j*c,c,c);
+ x.font=c*.6+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('🎁',(gift[0]+.5)*c,(gift[1]+.5)*c);x.fillText('🧝',(elf[0]+.5)*c,(elf[1]+.5)*c)}
+const names={'0,-1':'Up','0,1':'Down','-1,0':'Left','1,0':'Right'};
+const plan=()=>$('plan').textContent='Your steps: '+(steps.map(d=>names[d]).join(', ')||'none');
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(!busy&&steps.length<20){steps.push(b.dataset.d);plan()}});
+function reset(){if(busy)return;elf=[0,4];steps=[];$('emsg').textContent='';plan();board()}
+$('reset').onclick=reset;
+$('run').onclick=()=>{if(busy||!steps.length)return;busy=1;elf=[0,4];board();let i=0;
+ const t=setInterval(()=>{const d=steps[i++].split(',').map(Number);elf=elf.map((v,k)=>Math.max(0,Math.min(4,v+d[k])));board();
+  const won=elf[0]==gift[0]&&elf[1]==gift[1];
+  if(won||i==steps.length){clearInterval(t);busy=0;$('emsg').textContent=won?'The elf got the gift!':'Not there yet. Press Reset and try again.'}},350)};
+board();
+addEventListener('resize',()=>{flake();board()});
+/* intro */
+const back=document.querySelectorAll('header,main,footer');back.forEach(e=>e.inert=true);document.documentElement.style.overflow='hidden';
+const show=n=>{for(let i=1;i<5;i++)$('s'+i).hidden=i!=n;if(n==4){$('skip').hidden=true;$('go').focus()}};
+const timers=still?[]:[setTimeout(show,3000,2),setTimeout(show,4400,3),setTimeout(show,6200,4)];
+if(still)show(4);
+$('skip').onclick=()=>{timers.forEach(clearTimeout);show(4)};
+$('go').onclick=()=>{$('intro').hidden=true;back.forEach(e=>e.inert=false);document.documentElement.style.overflow='';scrollTo(0,0)};
+</script>
+</body>
+</html>
